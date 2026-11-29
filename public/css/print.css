@@ -1,0 +1,24 @@
+/* Used only when printing: shows just the invoice */
+@page { margin: 14mm; }
+
+body { background: #ffffff; }
+
+.sidebar,
+.no-print,
+.toast,
+.modal-backdrop { display: none !important; }
+
+.app { display: block; }
+.main { padding: 0; max-width: none; }
+
+.invoice-paper {
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  max-width: none;
+  margin: 0;
+  box-shadow: none;
+}
+
+.inv-table th { background: #f0f0f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.t-grand { border-top: 2px solid #000000; }
