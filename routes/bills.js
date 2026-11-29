@@ -227,4 +227,40 @@ router.get('/:id', async (req, res) => {
     res.status(500).json({ error: 'Could not load the bill' });
   }
 });
+// Send an old invoice by email again
+router.post('/:id/email', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid bill' });
+
+  try {
+    const data = await loadBill(id, req.session.owner.id);
+    if (!data) return res.status(404).json({ error: 'Bill not found' });
+
+    if (process.env.OTP_DEMO === 'true') {
+      return res.json({ message: 'Demo mode: email skipped' });
+    }
+
+    const b = data.bill;
+    await sendInvoiceEmail(b.customer_email, {
+      shopName: req.session.owner.shop_name,
+      billNo: b.bill_no,
+      date: new Date(b.bill_date).toLocaleString('en-IN'),
+      customerName: b.customer_name,
+      items: data.items.map(function (i) {
+        return { name: i.name, quantity: i.quantity, price: Number(i.price), line_total: Number(i.line_total) };
+      }),
+      subtotal: Number(b.subtotal),
+      discountPercent: Number(b.discount_percent),
+      discountAmount: Number(b.discount_amount),
+      gstAmount: Number(b.gst_amount),
+      grandTotal: Number(b.grand_total)
+    });
+
+    await db.query('UPDATE bills SET email_sent = 1 WHERE id = ?', [id]);
+    res.json({ message: 'Invoice emailed to ' + maskEmail(b.customer_email) });
+  } catch (err) {
+    console.error('Resend email error:', err.message);
+    res.status(500).json({ error: 'Could not send the email. Check EMAIL_USER and EMAIL_PASS in .env' });
+  }
+});
 module.exports = router;

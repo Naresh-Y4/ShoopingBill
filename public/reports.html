@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports - Smart Shop Billing</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="page-top">
+        <div>
+          <h1>Reports</h1>
+          <p class="muted">Sales, GST and best sellers for any period.</p>
+        </div>
+        <div class="actions">
+          <button class="btn-ghost" id="last7">Last 7 days</button>
+          <button class="btn-ghost" id="last30">Last 30 days</button>
+          <button class="btn-ghost" id="thisMonth">This month</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="form-grid">
+          <div>
+            <label for="fromDate">From</label>
+            <input type="date" id="fromDate">
+          </div>
+          <div>
+            <label for="toDate">To</label>
+            <input type="date" id="toDate">
+          </div>
+        </div>
+        <div class="summary" id="periodText"></div>
+        <div class="error" id="message"></div>
+      </div>
+
+      <section class="stats">
+        <div class="stat">
+          <span class="chip chip-green" data-icon="chart"></span>
+          <div><div class="label">Total sales</div><div class="value" id="statSales">₹0.00</div></div>
+        </div>
+        <div class="stat">
+          <span class="chip chip-gold" data-icon="bill"></span>
+          <div><div class="label">Bills</div><div class="value" id="statBills">0</div></div>
+        </div>
+        <div class="stat">
+          <span class="chip chip-blue" data-icon="dashboard"></span>
+          <div><div class="label">GST collected</div><div class="value" id="statGst">₹0.00</div></div>
+        </div>
+        <div class="stat">
+          <span class="chip chip-red" data-icon="users"></span>
+          <div><div class="label">Discount given</div><div class="value" id="statDiscount">₹0.00</div></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Sales by day</h2>
+        <div id="chartBox"></div>
+      </section>
+
+      <section class="grid-2">
+        <div class="panel">
+          <h2>Top products</h2>
+          <div id="productBox"></div>
+        </div>
+        <div class="panel">
+          <h2>Top customers</h2>
+          <div id="customerBox"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>

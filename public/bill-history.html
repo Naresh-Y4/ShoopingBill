@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bill history - Smart Shop Billing</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="page-top">
+        <div>
+          <h1>Bill history</h1>
+          <p class="muted">Search old bills, open them and print again.</p>
+        </div>
+        <a class="btn-accent-link" href="new-bill.html">New bill</a>
+      </div>
+
+      <div class="panel">
+        <div class="filters">
+          <div>
+            <label for="search">Search</label>
+            <input type="search" id="search" placeholder="Bill number, name or mobile">
+          </div>
+          <div>
+            <label for="fromDate">From</label>
+            <input type="date" id="fromDate">
+          </div>
+          <div>
+            <label for="toDate">To</label>
+            <input type="date" id="toDate">
+          </div>
+          <div class="filters-clear">
+            <button class="btn-ghost" id="clearBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="summary" id="summary"></div>
+        <div id="tableBox"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/bill-history.js"></script>
+</body>
+</html>

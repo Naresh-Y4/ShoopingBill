@@ -5,7 +5,7 @@ const invoiceBox = document.getElementById('invoiceBox');
 const message = document.getElementById('message');
 const subtitle = document.getElementById('subtitle');
 const printBtn = document.getElementById('printBtn');
-
+const emailBtn = document.getElementById('emailBtn');
 function fullDate(value) {
   return new Date(value).toLocaleString('en-IN', {
     day: '2-digit',
@@ -77,6 +77,7 @@ function showInvoice(data) {
   subtitle.textContent = 'Bill ' + b.bill_no + ' for ' + b.customer_name;
   document.title = 'Invoice ' + b.bill_no;
   printBtn.disabled = false;
+    emailBtn.disabled = false;
 }
 
 async function loadInvoice() {
@@ -106,7 +107,27 @@ async function loadInvoice() {
   }
 }
 
+async function emailAgain() {
+  message.textContent = '';
+  emailBtn.disabled = true;
+  emailBtn.textContent = 'Sending...';
+
+  try {
+    const response = await fetch('/api/bills/' + encodeURIComponent(billId) + '/email', { method: 'POST' });
+    const data = await response.json();
+    message.className = response.ok ? 'notice no-print' : 'error no-print';
+    message.textContent = response.ok ? data.message : data.error;
+  } catch (err) {
+    message.className = 'error no-print';
+    message.textContent = 'Cannot connect to server';
+  }
+
+  emailBtn.disabled = false;
+  emailBtn.textContent = 'Email again';
+}
+
 printBtn.addEventListener('click', function () { window.print(); });
+emailBtn.addEventListener('click', emailAgain);
 
 async function init() {
   const owner = await renderSidebar();
