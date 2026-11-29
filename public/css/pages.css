@@ -1,0 +1,76 @@
+/* Invoice and bill history pages */
+
+.page-top .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.btn-ghost-link {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+.btn-ghost-link:hover { background: var(--brand-50); }
+
+.btn-accent-link {
+  display: inline-block;
+  padding: 11px 22px;
+  background: var(--accent);
+  color: #ffffff;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgba(255, 138, 61, 0.35);
+}
+.btn-accent-link:hover { background: #ff7a22; }
+
+.btn-view { display: inline-block; background: var(--brand-100); color: var(--brand-dark); text-decoration: none; font-weight: 600; }
+.btn-view:hover { background: #d3dafc; }
+
+.notice { color: var(--brand-dark); margin-top: 14px; min-height: 24px; font-weight: 600; }
+
+/* Invoice paper */
+.invoice-paper {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 36px;
+  max-width: 760px;
+  margin-top: 20px;
+}
+
+.inv-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+  border-bottom: 3px solid var(--accent);
+}
+.inv-shop { font-family: var(--display); font-size: 30px; font-weight: 700; color: var(--brand-dark); line-height: 1.2; }
+.inv-meta { text-align: right; }
+.inv-no { font-family: var(--display); font-size: 24px; font-weight: 700; }
+
+.inv-to { margin: 22px 0; line-height: 1.5; }
+
+.inv-table th { background: var(--brand-50); }
+
+.inv-totals { margin: 18px 0 0 auto; width: 100%; max-width: 300px; }
+.inv-totals .t-row { padding: 5px 0; }
+
+.inv-foot { margin-top: 32px; padding-top: 16px; border-top: 1px dashed var(--line); text-align: center; color: var(--muted); }
+
+/* Bill history filters (used in Step 5) */
+.filters { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 14px; align-items: end; }
+.filters label { margin-top: 0; }
+.filters-clear button { width: 100%; }
+
+.summary { margin: 16px 0 6px; color: var(--muted); font-weight: 600; }
+
+@media (max-width: 800px) {
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters > div:first-child { grid-column: 1 / -1; }
+  .invoice-paper { padding: 20px; }
+}
