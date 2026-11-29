@@ -84,7 +84,7 @@ function renderCustomer() {
     return;
   }
 
-  // Customer not found: add them here
+  // Customer not found: add them on this page
   if (stage === 'new') {
     customerBox.innerHTML =
       '<p class="muted note">No customer found with ' + escapeHtml(mobileInput.value.trim()) +
