@@ -11,6 +11,66 @@ const router = express.Router();
 function fail(status, message) {
   return { status: status, message: message };
 }
+// Load one bill with its customer and items (only if it belongs to this owner)
+async function loadBill(billId, ownerId) {
+  const [bills] = await db.query(
+    `SELECT b.*, c.name AS customer_name, c.mobile AS customer_mobile, c.email AS customer_email
+     FROM bills b
+     JOIN customers c ON c.id = b.customer_id
+     WHERE b.id = ? AND b.owner_id = ?`,
+    [billId, ownerId]
+  );
+  if (bills.length === 0) return null;
+
+  const [items] = await db.query(
+    `SELECT bi.quantity, bi.price, bi.line_total, p.name, p.gst_percent
+     FROM bill_items bi
+     JOIN products p ON p.id = bi.product_id
+     WHERE bi.bill_id = ?
+     ORDER BY bi.id`,
+    [billId]
+  );
+  return { bill: bills[0], items: items };
+}
+// List bills, with optional search and date range
+router.get('/', async (req, res) => {
+  try {
+    const search = (req.query.search || '').trim();
+    const from = req.query.from || '';
+    const to = req.query.to || '';
+
+    const where = ['b.owner_id = ?'];
+    const params = [req.session.owner.id];
+
+    if (search !== '') {
+      const like = '%' + search + '%';
+      where.push('(b.bill_no LIKE ? OR c.name LIKE ? OR c.mobile LIKE ?)');
+      params.push(like, like, like);
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(from)) {
+      where.push('DATE(b.bill_date) >= ?');
+      params.push(from);
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+      where.push('DATE(b.bill_date) <= ?');
+      params.push(to);
+    }
+
+    const [rows] = await db.query(
+      `SELECT b.id, b.bill_no, b.grand_total, b.bill_date, b.email_sent,
+              c.name AS customer_name, c.mobile AS customer_mobile
+       FROM bills b
+       JOIN customers c ON c.id = b.customer_id
+       WHERE ${where.join(' AND ')}
+       ORDER BY b.bill_date DESC, b.id DESC
+       LIMIT 200`,
+      params
+    );
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: 'Could not load bills' });
+  }
+});
 
 // Create a bill
 router.post('/', async (req, res) => {
@@ -153,5 +213,18 @@ router.post('/', async (req, res) => {
     emailMessage: emailMessage
   });
 });
+// One bill with its items (used by the invoice page)
+router.get('/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid bill' });
 
+  try {
+    const data = await loadBill(id, req.session.owner.id);
+    if (!data) return res.status(404).json({ error: 'Bill not found' });
+
+    res.json({ shopName: req.session.owner.shop_name, bill: data.bill, items: data.items });
+  } catch (err) {
+    res.status(500).json({ error: 'Could not load the bill' });
+  }
+});
 module.exports = router;
