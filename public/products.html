@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - Smart Shop Billing</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="page-top">
+        <div>
+          <h1>Products</h1>
+          <p class="muted">Add items you sell and keep your stock up to date.</p>
+        </div>
+        <button class="btn-accent-btn" id="addBtn">Add product</button>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input type="search" id="search" placeholder="Search products">
+          <span class="muted" id="count"></span>
+        </div>
+        <div id="tableBox"></div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <!-- Add / edit form -->
+  <div class="modal-backdrop hidden" id="modal">
+    <div class="modal">
+      <h2 id="modalTitle">Add product</h2>
+
+      <label for="pName">Product name</label>
+      <input type="text" id="pName" placeholder="Rice 1kg">
+
+      <div class="form-grid">
+        <div>
+          <label for="pPrice">Price (₹)</label>
+          <input type="number" id="pPrice" min="0" step="0.01" placeholder="60">
+        </div>
+        <div>
+          <label for="pGst">GST</label>
+          <select id="pGst">
+            <option value="0">0%</option>
+            <option value="5">5%</option>
+            <option value="12">12%</option>
+            <option value="18" selected>18%</option>
+            <option value="28">28%</option>
+          </select>
+        </div>
+        <div>
+          <label for="pStock">Stock</label>
+          <input type="number" id="pStock" min="0" step="1" placeholder="100">
+        </div>
+        <div>
+          <label for="pMin">Low-stock alert at</label>
+          <input type="number" id="pMin" min="0" step="1" value="5">
+        </div>
+      </div>
+
+      <div class="error" id="formError"></div>
+
+      <div class="modal-actions">
+        <button class="btn-ghost" id="cancelBtn">Cancel</button>
+        <button id="saveBtn">Save product</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/products.js"></script>
+</body>
+</html>

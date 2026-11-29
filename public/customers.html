@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers - Smart Shop Billing</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="page-top">
+        <div>
+          <h1>Customers</h1>
+          <p class="muted">Add customers and verify them with an email OTP.</p>
+        </div>
+        <button class="btn-accent-btn" id="addBtn">Add customer</button>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input type="search" id="search" placeholder="Search by name or mobile">
+          <span class="muted" id="count"></span>
+        </div>
+        <div id="tableBox"></div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <!-- Add / edit customer -->
+  <div class="modal-backdrop hidden" id="customerModal">
+    <div class="modal">
+      <h2 id="customerTitle">Add customer</h2>
+
+      <label for="cName">Customer name</label>
+      <input type="text" id="cName" placeholder="Ravi Kumar">
+
+      <label for="cMobile">Mobile number</label>
+      <input type="tel" id="cMobile" maxlength="10" placeholder="9876543210">
+
+      <label for="cEmail">Email</label>
+      <input type="email" id="cEmail" placeholder="ravi@gmail.com">
+
+      <div class="error" id="customerError"></div>
+
+      <div class="modal-actions">
+        <button class="btn-ghost" id="customerCancel">Cancel</button>
+        <button id="customerSave">Save customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verify with OTP -->
+  <div class="modal-backdrop hidden" id="otpModal">
+    <div class="modal">
+      <h2>Verify customer</h2>
+      <p class="muted" id="otpInfo"></p>
+
+      <label for="otpInput">Enter the 6-digit OTP</label>
+      <input type="text" id="otpInput" class="otp-input" maxlength="6" inputmode="numeric" placeholder="------">
+
+      <div class="error" id="otpError"></div>
+
+      <div class="modal-actions">
+        <button class="btn-ghost" id="otpResend">Resend OTP</button>
+        <button class="btn-ghost" id="otpCancel">Close</button>
+        <button id="otpVerify">Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/customers.js"></script>
+</body>
+</html>

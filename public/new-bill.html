@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New bill - Smart Shop Billing</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="page-top">
+        <div>
+          <h1>New bill</h1>
+          <p class="muted">Find the customer, verify with OTP, then add products.</p>
+        </div>
+      </div>
+
+      <div class="bill-layout">
+        <div>
+          <section class="panel">
+            <h2>Customer</h2>
+            <div class="row-inline">
+              <input type="tel" id="mobile" maxlength="10" placeholder="Customer mobile number">
+              <button id="findBtn">Find</button>
+            </div>
+            <div id="customerBox"></div>
+            <div class="error" id="customerError"></div>
+          </section>
+
+          <section class="panel">
+            <h2>Products</h2>
+            <input type="search" id="productSearch" placeholder="Search products">
+            <div class="product-grid" id="productGrid"></div>
+          </section>
+        </div>
+
+        <aside class="bill-right">
+          <section class="panel bill-panel">
+            <h2>Bill</h2>
+            <div id="cartBox"></div>
+            <div id="totals"></div>
+            <button class="full" id="generateBtn" disabled>Generate bill</button>
+            <div class="hint" id="billHint"></div>
+            <div class="error" id="billError"></div>
+          </section>
+        </aside>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <!-- Bill saved -->
+  <div class="modal-backdrop hidden" id="doneModal">
+    <div class="modal done">
+      <div class="done-tick">&#10003;</div>
+      <h2>Bill saved</h2>
+      <p class="done-no" id="doneNo"></p>
+      <p class="done-total" id="doneTotal"></p>
+      <p class="muted" id="doneEmail"></p>
