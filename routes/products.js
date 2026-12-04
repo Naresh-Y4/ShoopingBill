@@ -20,41 +20,45 @@ function checkProduct(body) {
   return { name, price, gst, stock, minStock };
 }
 
-// List all products
+// List this shop's products
 router.get('/', async (req, res) => {
   try {
-    const [rows] = await db.query('SELECT * FROM products ORDER BY name');
+    const [rows] = await db.query(
+      'SELECT * FROM products WHERE owner_id = ? ORDER BY name',
+      [req.session.owner.id]
+    );
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: 'Could not load products' });
   }
 });
 
-// Add a product
+// Add a product to this shop
 router.post('/', async (req, res) => {
   const p = checkProduct(req.body);
   if (p.error) return res.status(400).json({ error: p.error });
 
   try {
     await db.query(
-      'INSERT INTO products (name, price, gst_percent, stock, min_stock) VALUES (?, ?, ?, ?, ?)',
-      [p.name, p.price, p.gst, p.stock, p.minStock]
+      'INSERT INTO products (owner_id, name, price, gst_percent, stock, min_stock) VALUES (?, ?, ?, ?, ?, ?)',
+      [req.session.owner.id, p.name, p.price, p.gst, p.stock, p.minStock]
     );
     res.json({ message: 'Product added' });
   } catch (err) {
+    console.error('Add product error:', err.message);
     res.status(500).json({ error: 'Could not add product' });
   }
 });
 
-// Edit a product
+// Edit a product (only if it belongs to this shop)
 router.put('/:id', async (req, res) => {
   const p = checkProduct(req.body);
   if (p.error) return res.status(400).json({ error: p.error });
 
   try {
     const [result] = await db.query(
-      'UPDATE products SET name = ?, price = ?, gst_percent = ?, stock = ?, min_stock = ? WHERE id = ?',
-      [p.name, p.price, p.gst, p.stock, p.minStock, req.params.id]
+      'UPDATE products SET name = ?, price = ?, gst_percent = ?, stock = ?, min_stock = ? WHERE id = ? AND owner_id = ?',
+      [p.name, p.price, p.gst, p.stock, p.minStock, req.params.id, req.session.owner.id]
     );
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: 'Product not found' });
@@ -65,10 +69,13 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// Delete a product
+// Delete a product (only if it belongs to this shop)
 router.delete('/:id', async (req, res) => {
   try {
-    const [result] = await db.query('DELETE FROM products WHERE id = ?', [req.params.id]);
+    const [result] = await db.query(
+      'DELETE FROM products WHERE id = ? AND owner_id = ?',
+      [req.params.id, req.session.owner.id]
+    );
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: 'Product not found' });
     }

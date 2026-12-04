@@ -1,304 +1,384 @@
-# Smart Shop Billing System
+# 🛒 Smart Shop Billing System
 
-A web-based billing application for small shops. The owner logs in, verifies each customer with an **email OTP**, bills products with automatic **GST** and a **loyalty discount**, emails the invoice to the customer, and sees sales reports. Everything is stored in MySQL.
+### A Web-Based Billing, Customer Verification & Loyalty Management System
 
----
-
-## Table of contents
-
-1. [The problem](#the-problem)
-2. [Features](#features)
-3. [How it works](#how-it-works)
-4. [Discount rules and bill calculation](#discount-rules-and-bill-calculation)
-5. [Technology stack](#technology-stack)
-6. [Project structure](#project-structure)
-7. [Getting started](#getting-started)
-8. [Environment variables](#environment-variables)
-9. [Using the app](#using-the-app)
-10. [API overview](#api-overview)
-11. [Security](#security)
-12. [Limitations and future work](#limitations-and-future-work)
-13. [Troubleshooting](#troubleshooting)
-14. [Author](#author)
+\<p align="center">   \<strong>Automating shop billing with secure email OTP verification, intelligent loyalty discounts, inventory management and digital invoices.\</strong> \</p>
 
 ---
 
-## The problem
+## 📌 Project Overview
 
-Many small shops still write bills by hand. This causes:
+The **Smart Shop Billing System** is a web-based application designed to simplify and automate billing operations for small and medium-sized retail shops.
 
-- Calculation and GST mistakes.
-- Lost or damaged paper bills, so there is no proof of purchase.
-- No customer records, so loyal customers are not rewarded fairly.
-- Unverified customer details.
-- Manual stock counting and no sales reports.
-- No login protection on the billing system.
+Traditional shops often depend on manual billing methods, which can lead to calculation errors, difficulty tracking customer purchases, inventory management problems and poor record maintenance.
 
-This project replaces the notebook with a simple, free, web-based system.
+This system provides a centralized platform where shop owners can manage products, customers, billing operations, stock and sales reports.
 
-## Features
+One of its key features is **Email OTP-based Customer Verification**. Before generating a bill, the shop owner verifies the customer's registered email using a six-digit OTP. The system also identifies returning customers and automatically applies loyalty discounts based on their previous purchase history.
 
-| Feature | Description |
-|---|---|
-| Secure owner login | Email and password. Passwords are stored hashed with bcrypt |
-| Customer management | Add, search and edit customers. A customer who is not found can be added on the billing page |
-| Email OTP verification | A 6-digit code is emailed to the customer. It expires in 5 minutes, works once, and allows 3 wrong attempts |
-| Loyalty discount | Applied automatically from the customer's earlier bills |
-| Product and stock management | Add, edit and delete products. Stock reduces after each bill. Low-stock warnings |
-| GST billing | GST is calculated per product, on the discounted price |
-| Invoice storage | Every bill and its items are saved in MySQL |
-| Digital invoice | The invoice is emailed to the customer, and can be emailed again |
-| Print bill | A clean print layout with no menu or buttons |
-| Bill history | Search by bill number, name or mobile, and filter by date |
-| Dashboard and reports | Sales, bills, GST collected, discount given, sales by day, top products and top customers |
+The application uses Node.js, Express.js and MySQL to provide a structured and reliable billing solution.
 
-## How it works
+## 🎯 Problem Statement
 
+Many small retail shops still use handwritten bills or basic calculators for daily transactions. These methods create several challenges:
+
+- Manual calculation can result in billing and GST errors.
+- Customer purchase history is difficult to maintain.
+- Regular customers may not receive consistent loyalty discounts.
+- Customer email addresses are not verified.
+- Product stock levels are difficult to monitor.
+- Maintaining and retrieving previous bills is time-consuming.
+- Shop owners lack a centralized view of sales performance.
+
+## 💡 Proposed Solution
+
+The Smart Shop Billing System addresses these challenges through an integrated digital platform.
+
+It provides secure owner authentication, customer registration, email OTP verification, automatic loyalty discounts, GST calculations, inventory tracking, digital invoices and sales reporting.
+
+The system reduces repetitive manual work and helps shop owners maintain organized business records.
+
+## ✨ Key Features
+
+### 1. Secure Owner Authentication
+
+- Owner login using email and password.
+- Password verification using bcrypt.
+- Session-based authentication.
+- Protected pages and API endpoints.
+- Owner logout functionality.
+
+### 2. Customer Management
+
+- Register new customers with name, mobile number and email.
+- Search existing customers using their mobile number.
+- View customer purchase count and total spending.
+- Identify customer loyalty categories.
+- Update customer details.
+
+### 3. Email OTP Verification
+
+- Generate a six-digit OTP for customer verification.
+- Send OTP to the customer's registered email.
+- Display a masked email address for privacy.
+- OTP validity of five minutes.
+- Maximum of three incorrect verification attempts.
+- Prevent immediate repeated OTP requests.
+- Store hashed OTP values instead of plain-text OTPs.
+- Require successful verification before bill generation.
+
+### 4. Automatic Loyalty Discount
+
+The system determines the customer's category based on previous completed bills.
+
+| Customer Category | Previous Bills | Discount |
+| ----------------- | -------------: | -------: |
+| New Customer      |            0–2 |       0% |
+| Regular Customer  |            3–9 |       5% |
+| Loyal Customer    |     10 or more |      10% |
+
+Discounts are calculated automatically during billing.
+
+### 5. Product & Inventory Management
+
+- Add new products.
+- Update product details.
+- Delete products when permitted.
+- Maintain product prices and GST percentages.
+- Track available stock quantities.
+- Configure minimum stock levels.
+- Automatically reduce stock after successful billing.
+
+### 6. Smart Billing & GST Calculation
+
+- Select products and quantities.
+- Calculate individual product totals.
+- Calculate subtotal.
+- Apply customer loyalty discounts.
+- Calculate GST on discounted product values.
+- Generate a unique bill number.
+- Calculate the final payable amount.
+- Save billing details and individual bill items in MySQL.
+
+### 7. Digital Invoice via Email
+
+- Automatically send invoices to verified customer email addresses.
+- Include shop name and bill number.
+- Display product names, quantities and prices.
+- Include subtotal, discount, GST and grand total.
+- Resend previously generated invoices.
+
+### 8. Dashboard & Sales Reports
+
+- Display today's total sales.
+- Show the number of bills generated today.
+- Display registered customer count.
+- Monitor low-stock products.
+- View recent billing transactions.
+- Track sales over the last seven days.
+- Generate date-range sales reports.
+- View top-selling products and top customers.
+
+### 9. Bill History Management
+
+- View previously generated bills.
+- Search bills using bill number, customer name or mobile number.
+- Filter bills using date ranges.
+- View individual bill details.
+- Resend digital invoices.
+
+---
+
+## 🔄 Application Workflow
+
+```text
+             START
+               |
+               v
+        Owner Login
+               |
+               v
+        Dashboard Access
+               |
+               v
+       Enter Customer Mobile
+               |
+               v
+       Search Customer in DB
+               |
+        +------+------+
+        |             |
+      Found         Not Found
+        |             |
+        |        Register Customer
+        |             |
+        +------+------+
+               |
+               v
+       Send Email OTP
+               |
+               v
+       Verify 6-Digit OTP
+               |
+               v
+       Identify Customer Type
+               |
+               v
+       Apply Loyalty Discount
+               |
+               v
+       Select Products & Quantity
+               |
+               v
+       Calculate GST & Total
+               |
+               v
+        Save Bill in MySQL
+               |
+               v
+        Update Product Stock
+               |
+               v
+       Send Digital Invoice
+               |
+               v
+              END
 ```
-Owner logs in
-      |
-Enters the customer's mobile number
-      |
-      +-- Customer found      --> OTP is emailed to the customer
-      +-- Customer not found  --> Add name and email on the same page, then OTP is emailed
-      |
-Owner enters the OTP  --> customer is verified, discount is shown
-      |
-Owner clicks products and sets quantities (stock is checked, totals update live)
-      |
-Generate bill --> saved in MySQL, stock reduced, invoice emailed to the customer
-      |
-View invoice / print / email again / see it in reports
+
+## 🛠️ Technology Stack
+
+| Category                  | Technologies              |
+| ------------------------- | ------------------------- |
+| Frontend                  | HTML5, CSS3, JavaScript   |
+| Backend                   | Node.js, Express.js       |
+| Database                  | MySQL                     |
+| Database Driver           | MySQL2                    |
+| Authentication            | bcryptjs, Express Session |
+| Email Services            | Nodemailer, Gmail SMTP    |
+| Environment Configuration | dotenv                    |
+| Development Tool          | Nodemon                   |
+| Version Control           | Git & GitHub              |
+
+## 🏗️ Project Architecture
+
+The application follows a modular backend structure that separates routing, authentication, database connectivity, utility functions and frontend resources.
+
+```text
+ShoopingBill/
+│
+├── database/
+│   └── Database-related files
+│
+├── middleware/
+│   └── auth.js
+│
+├── public/
+│   └── Frontend HTML, CSS and JavaScript
+│
+├── routes/
+│   ├── auth.js
+│   ├── bills.js
+│   ├── customers.js
+│   ├── otp.js
+│   ├── products.js
+│   └── reports.js
+│
+├── utils/
+│   ├── billCalc.js
+│   ├── discount.js
+│   └── otpHelper.js
+│
+├── db.js
+├── mailer.js
+├── server.js
+├── package.json
+├── package-lock.json
+└── .gitignore
 ```
 
-The browser sends only the customer id and the product ids with quantities. The **server** loads the real prices, stock and discount from the database and calculates the totals itself, so prices cannot be changed from the browser. Saving the bill, its items and the stock reduction happen in one database transaction: if anything fails, nothing is saved.
+## ⚙️ Installation & Setup
 
-## Discount rules and bill calculation
-
-| Customer type | Earlier bills | Discount |
-|---|---|---|
-| New | 0 to 2 | 0% |
-| Regular | 3 to 9 | 5% |
-| Loyal | 10 or more | 10% |
-
-Calculation order:
-
-1. Subtotal = sum of (price x quantity)
-2. Discount amount = subtotal x discount %
-3. GST = (price x quantity after discount) x GST %, added up for every item
-4. Grand total = subtotal - discount + GST
-
-**Example:** a Regular customer buys one Notebook (price 40.00, GST 12%).
-Discount = 2.00, taxable amount = 38.00, GST = 4.56, **total = 42.56**.
-
-## Technology stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | HTML, CSS, JavaScript (no framework) |
-| Backend | Node.js, Express |
-| Database | MySQL (`mysql2`) |
-| Security | bcryptjs, express-session |
-| Email | Nodemailer with Gmail SMTP |
-| Config | dotenv |
-| Development | nodemon |
-
-## Project structure
-
-```
-shopbill/
-|-- server.js               Starts the Express server and connects the routes
-|-- db.js                   MySQL connection pool
-|-- mailer.js               Sends the OTP and invoice emails
-|-- .env                    Secret settings (not uploaded to GitHub)
-|-- .env.example            Example of the settings needed
-|-- package.json
-|
-|-- database/
-|   `-- schema.sql          Tables for the database
-|
-|-- middleware/
-|   `-- auth.js             Blocks pages and APIs when not logged in
-|
-|-- routes/
-|   |-- auth.js             Login, logout, current user
-|   |-- customers.js        Customers: list, search, add, edit
-|   |-- otp.js              Send and verify the email OTP
-|   |-- products.js         Products and stock
-|   |-- bills.js            Create, list and read bills, email an invoice again
-|   `-- reports.js          Dashboard numbers and sales reports
-|
-|-- utils/
-|   |-- discount.js         New / Regular / Loyal discount rule
-|   |-- billCalc.js         Subtotal, discount, GST and total
-|   `-- otpHelper.js        Create, hash and check OTPs
-|
-`-- public/                 Everything the browser opens
-    |-- login.html          dashboard.html     new-bill.html    products.html
-    |-- customers.html      bill-history.html  invoice.html     reports.html
-    |-- css/                style.css  pages.css  print.css
-    `-- js/                 common.js and one script per page
-```
-
-## Getting started
+Follow these steps to run the project locally.
 
 ### Prerequisites
 
-- Node.js 18 or newer
-- MySQL 8 (XAMPP, MySQL Server or MySQL Workbench)
-- A Gmail account for sending emails, with an **App Password** (see below)
+Make sure you have installed:
 
-### 1. Install
+- Node.js
+- npm
+- MySQL Server
+- MySQL Workbench (recommended)
+- Git
+
+### Step 1: Clone the Repository
 
 ```bash
-git clone <your-repository-url>
-cd shopbill
+git clone https://github.com/Naresh-Y4/ShoopingBill.git
+```
+
+### Step 2: Navigate to the Project Directory
+
+```bash
+cd ShoopingBill
+```
+
+### Step 3: Install Dependencies
+
+```bash
 npm install
 ```
 
-### 2. Create the database
+### Step 4: Configure the MySQL Database
 
-Run `database/schema.sql` in MySQL (phpMyAdmin **Import**, MySQL Workbench, or the command line):
+1. Start your MySQL server.
+2. Create the database using the database setup files provided in the `database` folder.
+3. Configure the database connection details in the environment file.
+4. Ensure the required tables are created before starting the application.
+
+### Step 5: Configure Environment Variables
+
+Create a `.env` file in the root directory.
+
+```env
+PORT=3000
+
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=your_mysql_password
+DB_NAME=your_database_name
+
+SESSION_SECRET=your_random_session_secret
+
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASS=your_gmail_app_password
+
+OTP_DEMO=false
+```
+
+**Important:**
+
+- Replace the database credentials with your MySQL details.
+- Use a Gmail App Password for email authentication, not your regular Gmail password.
+- Set `SESSION_SECRET` to a strong random value.
+- Keep `.env` private and never upload credentials to GitHub.
+- `OTP_DEMO=true` enables the project's demo OTP mode; email delivery is skipped in this mode.
+
+### Step 6: Start the Application
+
+For normal execution:
 
 ```bash
-mysql -u root -p < database/schema.sql
-```
-
-### 3. Create the owner account
-
-Passwords must be hashed. Generate a hash for your password:
-
-```bash
-node -e "console.log(require('bcryptjs').hashSync('YourPassword', 10))"
-```
-
-Copy the whole output (about 60 characters, starting with `$2a$10$`), then run this in MySQL:
-
-```sql
-USE shop_billing;
-INSERT INTO owners (shop_name, email, password_hash)
-VALUES ('My Shop', 'owner@shop.com', 'PASTE_THE_HASH_HERE');
-```
-
-You log in with this email and the password you chose (not the hash).
-
-### 4. Add some products (optional)
-
-Products can also be added from the **Products** page in the app. For quick sample data:
-
-```sql
-USE shop_billing;
-SET @owner = (SELECT id FROM owners ORDER BY id LIMIT 1);
-INSERT INTO products (owner_id, name, price, gst_percent, stock, min_stock) VALUES
-(@owner, 'Rice 1kg', 60.00, 5, 100, 10),
-(@owner, 'Sugar 1kg', 45.00, 5, 80, 10),
-(@owner, 'Notebook', 40.00, 12, 60, 10),
-(@owner, 'Pen', 10.00, 12, 200, 20),
-(@owner, 'Soap', 35.00, 18, 50, 10);
-```
-
-### 5. Create the `.env` file
-
-Copy `.env.example` to `.env` and fill in your own values (see the table below).
-
-### 6. Run
-
-```bash
-npm run dev      # restarts automatically when you save a file
-# or
 npm start
 ```
 
-Open http://localhost:3000 and log in.
+For development with automatic server restart:
 
-## Environment variables
+```bash
+npm run dev
+```
 
-| Name | Example | Meaning |
-|---|---|---|
-| `PORT` | `3000` | Port the server listens on |
-| `DB_HOST` | `localhost` | MySQL host |
-| `DB_USER` | `root` | MySQL user |
-| `DB_PASS` | (empty or your password) | MySQL password |
-| `DB_NAME` | `shop_billing` | Database name |
-| `SESSION_SECRET` | a long random text | Signs the login cookie |
-| `EMAIL_USER` | `yourshop@gmail.com` | The Gmail account that sends emails |
-| `EMAIL_PASS` | 16-character App Password | Gmail App Password, **not** your normal password |
-| `OTP_DEMO` | `false` | `true` shows the OTP on screen and skips real emails, for testing |
+### Step 7: Open in Browser
 
-After editing `.env`, restart the server (type `rs` if you use nodemon).
+```text
+http://localhost:3000
+```
 
-### Gmail App Password
+The application redirects to the owner login page.
 
-Gmail does not let programs use your normal password.
+---
 
-1. Sign in to the Gmail account you want to send from.
-2. Turn on **2-Step Verification** with your mobile number (a passkey alone is not enough).
-3. Open https://myaccount.google.com/apppasswords, name it `shopbill`, and click **Create**.
-4. Copy the 16 characters into `EMAIL_PASS` (spaces do not matter). It is shown only once.
+## 🔐 Security Features
 
-Use a separate Gmail account for the project, and never share the App Password or upload `.env`.
+- Password verification using bcrypt.
+- Session-based owner authentication.
+- Protected application pages and API routes.
+- Hashed OTP storage.
+- OTP expiration and attempt restrictions.
+- Parameterized MySQL queries.
+- Environment variables for sensitive configuration.
+- Customer email masking during OTP verification.
 
-## Using the app
+## 📊 Expected Benefits
 
-| Page | What you do there |
-|---|---|
-| **Login** | Sign in with the owner email and password |
-| **Dashboard** | Today's sales, bills, customers, low-stock items, a 7-day chart and recent bills |
-| **New bill** | Find or add a customer, verify with OTP, pick products and quantities, generate the bill |
-| **Customers** | Search, add and edit customers, see their type and spending, verify with OTP |
-| **Products** | Add, edit and delete products, and watch the low-stock labels |
-| **Bill history** | Search by bill number, name or mobile, and filter by date |
-| **Invoice** | View a bill, print it, or email it to the customer again |
-| **Reports** | Pick a date range to see sales, GST, discounts, sales by day, top products and top customers |
+- Reduces manual billing work.
+- Improves billing accuracy.
+- Simplifies GST calculations.
+- Encourages customer retention through loyalty discounts.
+- Improves customer email verification.
+- Helps maintain accurate inventory records.
+- Makes previous bills easier to retrieve.
+- Provides useful sales insights for shop owners.
 
-## API overview
+## 🚀 Future Enhancements
 
-All routes except `POST /api/login` need a logged-in session.
+- PDF invoice download and printing.
+- Barcode and QR code product scanning.
+- Multiple employee accounts with role-based access.
+- Advanced sales analytics and visual charts.
+- Automated low-stock email notifications.
+- Cloud deployment and online database integration.
+- Backup and restore functionality.
 
-| Area | Routes |
-|---|---|
-| Auth | `POST /api/login`, `POST /api/logout`, `GET /api/me` |
-| Products | `GET /api/products`, `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id` |
-| Customers | `GET /api/customers`, `GET /api/customers/lookup/:mobile`, `POST /api/customers`, `PUT /api/customers/:id` |
-| OTP | `POST /api/otp/send`, `POST /api/otp/verify` |
-| Bills | `GET /api/bills`, `POST /api/bills`, `GET /api/bills/:id`, `POST /api/bills/:id/email` |
-| Reports | `GET /api/reports/dashboard`, `GET /api/reports/summary?from=YYYY-MM-DD&to=YYYY-MM-DD` |
+## 👨‍💻 Developer
 
-## Security
+**Naresh Y**
 
-- Passwords are hashed with bcrypt and never stored as plain text.
-- OTPs are random, stored hashed, valid for 5 minutes, usable once, limited to 3 wrong attempts, and cannot be resent within 30 seconds.
-- A bill can be saved only if the customer passed the OTP check in the same session.
-- Pages and APIs are blocked unless the owner is logged in.
-- SQL queries use placeholders (`?`) to prevent SQL injection.
-- Prices and totals are calculated on the server, never trusted from the browser.
-- Secrets are kept in `.env`, which is excluded from Git.
+Integrated M.Tech – Software Engineering
+Vellore Institute of Technology (VIT), Vellore
 
-## Limitations and future work
+**GitHub:** [Naresh-Y4](https://github.com/Naresh-Y4)
 
-- The OTP and the invoice are sent by **email only**. SMS needs a paid gateway and registration.
-- Free Gmail sending has daily limits and is meant for small shops and demos.
-- Logins are kept in the server's memory, so owners must log in again after a server restart.
-- There is no limit on wrong login attempts yet.
-- One owner account per database setup. Data is stored with an `owner_id`, which makes a multi-shop version possible later.
-- Ideas for later: SMS OTP, payment methods, PDF invoices, product categories, a mobile app.
+**Project Repository:** [Smart Shop Billing System](https://github.com/Naresh-Y4/ShoopingBill)
 
-## Troubleshooting
+---
 
-| Problem | What to check |
-|---|---|
-| `argument handler must be a function` when the server starts | A route file in `routes/` is empty or missing `module.exports = router;` |
-| A page is blank and has no sidebar | Its script file in `public/js/` is empty or cut off. Open the browser Console (F12) and look for a red error |
-| `Invalid login` when sending email | Wrong `EMAIL_PASS`, or 2-Step Verification is off. Create a new App Password |
-| "App passwords is not available for your account" | Use a normal personal `@gmail.com` account with 2-Step Verification turned on |
-| `ER_ACCESS_DENIED_ERROR` | Wrong `DB_USER` or `DB_PASS` in `.env` |
-| `ER_BAD_DB_ERROR` | The database does not exist. Run `database/schema.sql` |
-| `ECONNREFUSED` | MySQL is not running |
-| OTP email does not arrive | Check Spam, then the terminal for the error. For testing, set `OTP_DEMO=true` |
+## 📄 License
 
-## Author
+This project is licensed under the MIT License if the repository's license file specifies MIT. Otherwise, refer to the repository's existing license terms.
 
-**Your Name** - Your District, Tamil Nadu
-Course: Your Course Name
+---
 
-Built as a student project.
+\<p align="center">
+&#x20; \<strong>Smart Shop Billing System\</strong>\<br>
+&#x20; Making Retail Billing Smarter, Simpler and More Reliable.
+\</p>

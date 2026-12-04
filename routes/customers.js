@@ -13,15 +13,17 @@ function addType(row) {
   return { ...row, type: d.type, discount_percent: d.percent };
 }
 
-// List all customers with their bill count and total spent
+// List this shop's customers with their bill count and total spent
 router.get('/', async (req, res) => {
   try {
     const [rows] = await db.query(
       `SELECT c.*, COUNT(b.id) AS bill_count, COALESCE(SUM(b.grand_total), 0) AS total_spent
        FROM customers c
        LEFT JOIN bills b ON b.customer_id = c.id
+       WHERE c.owner_id = ?
        GROUP BY c.id
-       ORDER BY c.name`
+       ORDER BY c.name`,
+      [req.session.owner.id]
     );
     res.json(rows.map(addType));
   } catch (err) {
@@ -29,16 +31,16 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Find one customer by mobile number (used on the billing page)
+// Find one customer of this shop by mobile number (used on the billing page)
 router.get('/lookup/:mobile', async (req, res) => {
   try {
     const [rows] = await db.query(
       `SELECT c.*, COUNT(b.id) AS bill_count, COALESCE(SUM(b.grand_total), 0) AS total_spent
        FROM customers c
        LEFT JOIN bills b ON b.customer_id = c.id
-       WHERE c.mobile = ?
+       WHERE c.mobile = ? AND c.owner_id = ?
        GROUP BY c.id`,
-      [req.params.mobile]
+      [req.params.mobile, req.session.owner.id]
     );
     if (rows.length === 0) {
       return res.json({ found: false });
@@ -49,7 +51,7 @@ router.get('/lookup/:mobile', async (req, res) => {
   }
 });
 
-// Add a new customer
+// Add a new customer to this shop
 router.post('/', async (req, res) => {
   const name = (req.body.name || '').trim();
   const mobile = (req.body.mobile || '').trim();
@@ -61,14 +63,15 @@ router.post('/', async (req, res) => {
 
   try {
     const [result] = await db.query(
-      'INSERT INTO customers (name, mobile, email) VALUES (?, ?, ?)',
-      [name, mobile, email]
+      'INSERT INTO customers (owner_id, name, mobile, email) VALUES (?, ?, ?, ?)',
+      [req.session.owner.id, name, mobile, email]
     );
     res.json({ message: 'Customer added', id: result.insertId });
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ error: 'This mobile number is already registered' });
     }
+    console.error('Add customer error:', err.message);
     res.status(500).json({ error: 'Could not add customer' });
   }
 });
@@ -85,8 +88,8 @@ router.put('/:id', async (req, res) => {
     // verified is set before email, so MySQL compares with the OLD email.
     // A changed email must be verified again.
     const [result] = await db.query(
-      'UPDATE customers SET name = ?, verified = IF(email = ?, verified, 0), email = ? WHERE id = ?',
-      [name, email, email, req.params.id]
+      'UPDATE customers SET name = ?, verified = IF(email = ?, verified, 0), email = ? WHERE id = ? AND owner_id = ?',
+      [name, email, email, req.params.id, req.session.owner.id]
     );
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: 'Customer not found' });
