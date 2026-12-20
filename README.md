@@ -1,20 +1,16 @@
 # 🛒 Smart Shop Billing System
 
-<<<<<<< HEAD
 ### A Web-Based Billing, Customer Verification & Loyalty Management System
 
-\<p align="center">   \<strong>Automating shop billing with secure email OTP verification, intelligent loyalty discounts, inventory management and digital invoices.\</strong> \</p>
 =======
 **A Web-Based Billing, Customer Verification & Loyalty Management System**
 
 Automating retail billing with secure email OTP verification, automatic loyalty discounts, inventory management and digital invoices.
->>>>>>> e0962cc3ad6d90f11c11677017aec005b00c855d
 
 ---
 
 ## 📌 Project Overview
 
-<<<<<<< HEAD
 The **Smart Shop Billing System** is a web-based application designed to simplify and automate billing operations for small and medium-sized retail shops.
 
 Traditional shops often depend on manual billing methods, which can lead to calculation errors, difficulty tracking customer purchases, inventory management problems and poor record maintenance.
