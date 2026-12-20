@@ -2,7 +2,7 @@
 
 ### A Web-Based Billing, Customer Verification & Loyalty Management System
 
-=======
+---
 **A Web-Based Billing, Customer Verification & Loyalty Management System**
 
 Automating retail billing with secure email OTP verification, automatic loyalty discounts, inventory management and digital invoices.
